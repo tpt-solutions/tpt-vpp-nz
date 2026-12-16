@@ -116,6 +116,17 @@ pub struct DeviceReport {
     pub reasons: Vec<String>,
 }
 
+/// Running totals since the orchestrator started. Exposed on `/v1/metrics`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Metrics {
+    pub cycles: u64,
+    pub dispatched: u64,
+    pub held: u64,
+    pub poll_failures: u64,
+    pub dispatch_failures: u64,
+    pub audit_failures: u64,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct CycleReport {
     pub cycle_start: DateTime<Utc>,
@@ -144,6 +155,7 @@ pub struct Orchestrator<S: Store> {
     config: CycleConfig,
     slots: Vec<Slot>,
     emergency_stop: AtomicBool,
+    metrics: Metrics,
 }
 
 impl<S: Store> Orchestrator<S> {
@@ -153,6 +165,7 @@ impl<S: Store> Orchestrator<S> {
             config,
             slots: Vec::new(),
             emergency_stop: AtomicBool::new(false),
+            metrics: Metrics::default(),
         }
     }
 
@@ -192,6 +205,10 @@ impl<S: Store> Orchestrator<S> {
         Ok(())
     }
 
+    pub fn metrics(&self) -> Metrics {
+        self.metrics
+    }
+
     /// Holds every device until released. Takes effect from the next cycle.
     pub fn engage_emergency_stop(&self) {
         warn!("emergency stop engaged");
@@ -215,12 +232,23 @@ impl<S: Store> Orchestrator<S> {
             store,
             config,
             slots,
+            metrics,
             ..
         } = self;
-        let devices = slots
+        let devices: Vec<DeviceReport> = slots
             .iter_mut()
             .map(|slot| run_device(store, config, slot, start, stop))
             .collect();
+        metrics.cycles += 1;
+        for device in &devices {
+            match device.outcome {
+                DeviceOutcome::Dispatched { .. } => metrics.dispatched += 1,
+                DeviceOutcome::Held => metrics.held += 1,
+                DeviceOutcome::PollFailed(_) => metrics.poll_failures += 1,
+                DeviceOutcome::DispatchFailed(_) => metrics.dispatch_failures += 1,
+                DeviceOutcome::AuditFailed(_) => metrics.audit_failures += 1,
+            }
+        }
         CycleReport {
             cycle_start: start,
             emergency_stop: stop,

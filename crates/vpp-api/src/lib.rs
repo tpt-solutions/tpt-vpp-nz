@@ -16,6 +16,8 @@ use vpp_core::policy::Policy;
 use vpp_orchestrator::{replay_audit, Orchestrator, OrchestratorError};
 use vpp_store::{ChainedEntry, Store, StoreError};
 
+pub mod setup;
+
 /// Largest request body accepted, in bytes.
 pub const MAX_BODY_BYTES: usize = 64 * 1024;
 
@@ -238,6 +240,20 @@ fn route<S: Store>(
             let restored =
                 with_orchestrator(state, |o| Ok(o.store().rollback_policy(id, version)?))?;
             ok(201, to_value(&restored)?)
+        }
+        ("GET", ["v1", "metrics"]) => {
+            let m = with_orchestrator(state, |o| Ok(o.metrics()))?;
+            ok(
+                200,
+                json!({
+                    "cycles": m.cycles,
+                    "dispatched": m.dispatched,
+                    "held": m.held,
+                    "poll_failures": m.poll_failures,
+                    "dispatch_failures": m.dispatch_failures,
+                    "audit_failures": m.audit_failures,
+                }),
+            )
         }
         ("GET", ["v1", "emergency-stop"]) => {
             let engaged = with_orchestrator(state, |o| Ok(o.emergency_stop_engaged()))?;

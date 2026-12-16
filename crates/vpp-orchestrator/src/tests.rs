@@ -269,3 +269,21 @@ fn cycle_start_aligns_to_five_minutes() {
     let t = fixtures::now() + Duration::minutes(3) + Duration::seconds(17);
     assert_eq!(cycle_start(t), fixtures::now());
 }
+
+#[test]
+fn metrics_count_cycles_and_outcomes() {
+    let mut orch = orchestrator();
+    orch.store().record_rate(&fixtures::rate(4.0)).unwrap();
+    register(&mut orch, sim(|s| s.fail_polls = 1));
+
+    orch.run_cycle(fixtures::now());
+    let m = orch.metrics();
+    assert_eq!(m.cycles, 1);
+    assert_eq!(m.poll_failures, 1);
+    assert_eq!(m.dispatched, 0);
+
+    orch.run_cycle(fixtures::now() + Duration::minutes(5));
+    let m = orch.metrics();
+    assert_eq!(m.cycles, 2);
+    assert_eq!(m.dispatched, 1, "second cycle polls fine and charges");
+}

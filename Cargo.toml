@@ -32,6 +32,7 @@ rusqlite = { version = "0.41", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 # float_roundtrip: decisions must replay bit-exactly from stored JSON inputs.
 sha2 = "0.10"
+getrandom = "0.2"
 tiny_http = "0.12"
 serde_json = { version = "1", features = ["float_roundtrip"] }
 proptest = "1"

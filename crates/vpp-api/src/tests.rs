@@ -295,3 +295,21 @@ fn server_answers_over_a_real_socket() {
     stream.read_to_string(&mut reply).unwrap();
     assert!(reply.starts_with("HTTP/1.1 401"), "{reply}");
 }
+
+#[test]
+fn metrics_are_served_behind_the_token() {
+    let state = state_with_device();
+    assert_eq!(
+        handle(&state, &request("GET", "/v1/metrics", None, &[])).status,
+        401
+    );
+    state
+        .orchestrator
+        .lock()
+        .unwrap()
+        .run_cycle(fixtures::now());
+    let m = get(&state, "/v1/metrics");
+    assert_eq!(m.status, 200);
+    assert_eq!(m.body["cycles"], 1);
+    assert_eq!(m.body["dispatched"], 1);
+}

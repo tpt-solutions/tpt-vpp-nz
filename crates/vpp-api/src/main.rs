@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The `tpt-vpp` binary: runs the five-minute cycle and the local API together.
 //!
-//! Usage: `tpt-vpp [--config FILE] [--simulate]`
+//! Usage:
+//!   `tpt-vpp init [--config FILE]`   write a starter config with a new API token
+//!   `tpt-vpp [--config FILE] [--simulate]`   run the cycle and the API
 //! Configuration comes from the file and `TPT_VPP_*` variables (see `vpp-core::config`).
 //! `--simulate` registers a simulated battery so the API and cycle can be exercised
 //! without hardware. Prices still come from outside (Phase 2), so the device holds
@@ -36,6 +38,18 @@ fn main() {
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     vpp_core::logging::init()?;
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().map(String::as_str) == Some("init") {
+        let path = args
+            .windows(2)
+            .find(|w| w[0] == "--config")
+            .map_or_else(|| PathBuf::from("tpt-vpp.toml"), |w| PathBuf::from(&w[1]));
+        vpp_api::setup::write_initial_config(&path)?;
+        println!(
+            "wrote {} with a new API token; keep it private",
+            path.display()
+        );
+        return Ok(());
+    }
     let simulate = args.iter().any(|a| a == "--simulate");
     let config_path = args
         .windows(2)

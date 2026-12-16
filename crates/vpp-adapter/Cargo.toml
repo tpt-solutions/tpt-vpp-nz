@@ -1,0 +1,21 @@
+[package]
+name = "vpp-adapter"
+description = "Device adapter trait, JSON protocol types, simulator, contract suite and restart supervision"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+vpp-core.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+vpp-core = { workspace = true, features = ["test-fixtures"] }
+
+[lints]
+workspace = true

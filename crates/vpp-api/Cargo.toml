@@ -1,0 +1,31 @@
+[package]
+name = "vpp-api"
+description = "Local JSON API (loopback HTTP, bearer token) and the tpt-vpp binary"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "tpt-vpp"
+path = "src/main.rs"
+
+[dependencies]
+vpp-core.workspace = true
+vpp-adapter.workspace = true
+vpp-orchestrator.workspace = true
+vpp-store.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tiny_http.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+vpp-core = { workspace = true, features = ["test-fixtures"] }
+
+[lints]
+workspace = true

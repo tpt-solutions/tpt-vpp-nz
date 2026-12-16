@@ -74,31 +74,31 @@ Legend: `[ ]` todo · `[x]` done · `[~]` partial (part built, remainder listed 
 - [~] Engine exposed via JSON HTTP/Unix socket service + library API — library API done; HTTP/Unix socket service is Phase 5
 
 ## Phase 4 — Adapter Framework & Tesla Powerwall (Weeks 1–4)
-- [ ] Adapter trait + process model (one isolated binary per adapter)
-- [ ] Adapter JSON protocol: discover, poll state, set command, health, capabilities
-- [ ] Supervisor: restart on crash, backoff, health checks, isolation guarantees
-- [ ] Device simulator / mock battery for dev & CI
-- [ ] Adapter contract-test suite (runs against every adapter)
+- [~] Adapter trait + process model (one isolated binary per adapter) — in-process trait and types done; one-binary-per-adapter isolation not started
+- [~] Adapter JSON protocol: discover, poll state, set command, health, capabilities — Rust types match the schemas; wire transport and discover/capabilities not done
+- [~] Supervisor: restart on crash, backoff, health checks, isolation guarantees — restart delay and hourly cap are pure functions; no process supervision yet
+- [x] Device simulator / mock battery for dev & CI — vpp-adapter::sim::SimBattery
+- [x] Adapter contract-test suite (runs against every adapter) — vpp-adapter::contract; run against the simulator and a deliberately bad adapter
 - [ ] Tesla Powerwall adapter (local gateway API) — auth, state poll, charge/discharge/reserve control
 - [ ] Normalize Powerwall data → `DeviceState`
-- [ ] Graceful degradation → advisory mode when control unavailable (`controllable=false`)
+- [~] Graceful degradation → advisory mode when control unavailable (`controllable=false`) — engine holds controllable=false devices; the Powerwall adapter that reports it does not exist yet
 - [ ] Alerting on vendor schema drift
 - [ ] Verify any community-wrapper code reused is permissive-licensed (else clean-room)
 
 ## Phase 5 — Orchestrator & 5-Minute Cycle (Weeks 3–6)
-- [ ] `vpp-orchestrator` crate/binary
-- [ ] Device registry (add/remove/list, credentials stored securely)
+- [~] `vpp-orchestrator` crate/binary — tpt-vpp binary runs cycle and API; real hardware adapters still missing
+- [~] Device registry (add/remove/list, credentials stored securely) — add and store records done; remove/list and secure credential storage not done
 - [ ] Session management
-- [ ] Cycle scheduler implementing T+0:00 … T+0:16 timeline
-- [ ] Assemble (rate, device_states) tuples; handle partial failures/timeouts
-- [ ] Call engine, dispatch commands to adapters, await confirmation
-- [ ] Retry/idempotency for commands; command-failure reporting
-- [ ] Persist telemetry + append audit entry each cycle
-- [ ] Price-spike detection → pause-all behaviour
-- [ ] REST + WebSocket API for UI (state, prices, decisions, policies, alerts)
-- [ ] Local auth (user accounts, sessions/tokens), TLS option
-- [ ] Manual override / emergency stop (kill switch)
-- [ ] End-to-end integration test: simulator + recorded prices → expected commands
+- [~] Cycle scheduler implementing T+0:00 … T+0:16 timeline — TIMELINE and run_cycle follow the steps; no wall-clock scheduler loop yet
+- [~] Assemble (rate, device_states) tuples; handle partial failures/timeouts — partial failures handled; no timeouts (calls are synchronous)
+- [x] Call engine, dispatch commands to adapters, await confirmation
+- [x] Retry/idempotency for commands; command-failure reporting — retries reuse one command_id derived from the cycle
+- [x] Persist telemetry + append audit entry each cycle
+- [x] Price-spike detection → pause-all behaviour
+- [~] REST + WebSocket API for UI (state, prices, decisions, policies, alerts) — REST done (ADR-006); WebSocket deferred
+- [~] Local auth (user accounts, sessions/tokens), TLS option — single bearer token (ADR-006); per-user accounts and TLS deferred
+- [x] Manual override / emergency stop (kill switch) — in-process switch; exposing it through the API waits for the REST layer
+- [~] End-to-end integration test: simulator + recorded prices → expected commands — simulator + synthetic prices; recorded EMI prices arrive with Phase 2
 
 ## Phase 6 — Generic Adapters & Second Vendor (Weeks 5–8)
 - [ ] Generic adapter design: capability/config-driven device mapping (register maps, topics, endpoints)
@@ -116,7 +116,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` partial (part built, remainder listed 
 - [ ] Contract tests for every adapter
 
 ## Phase 7 — Web UI, Rust (Weeks 5–9)
-- [ ] Spike: Leptos vs Dioxus (license audit, bundle size, WASM build, ecosystem) → ADR-005
+- [~] Spike: Leptos vs Dioxus (license audit, bundle size, WASM build, ecosystem) → ADR-005 — decided in ADR-005 by desk review; bundle-size measurement still to do
 - [ ] UI crate scaffold + build pipeline (permissive tooling only)
 - [ ] Onboarding flow: add device (credentials/OAuth where applicable) → ICP lookup → tariff selection → policy config
 - [ ] Dashboard: real-time device state
@@ -130,27 +130,27 @@ Legend: `[ ]` todo · `[x]` done · `[~]` partial (part built, remainder listed 
 - [ ] Embedded static serving from orchestrator binary
 
 ## Phase 8 — Policy DSL v1 & Audit Log (Weeks 9–12)
-- [ ] DSL grammar spec (`policy { requires / ensures / action }`)
+- [ ] DSL grammar spec (`policy { requires / ensures / action }`) — deferred until after the beta (ADR-007)
 - [ ] Parser + AST (permissive parser crate or hand-written)
 - [ ] Type checker / static validation (units, vendor enums, field access)
 - [ ] Evaluator integrated with solver; preconditions proven before action
 - [ ] Policy library: ChargeWhenCheap, DischargeWhenExpensive, ReserveFloor, PauseOnSpike, EV-ready-by-time
-- [ ] Policy versioning, validation on save, safe rollout/rollback
-- [ ] Hash-chained audit log: `{ts, device_id, rate_snapshot, policy_id, preconditions_proven, action_taken}`
-- [ ] Chain verification tool (detect tampering) + export
-- [ ] Replay command/UI: re-run any decision from audit record
-- [ ] Plain-English explanation generator
+- [~] Policy versioning, validation on save, safe rollout/rollback — versions, validation on save and rollback done; staged rollout not done
+- [x] Hash-chained audit log: `{ts, device_id, rate_snapshot, policy_id, preconditions_proven, action_taken}`
+- [~] Chain verification tool (detect tampering) + export — verify_audit_chain and export_audit exist as library calls; no CLI yet
+- [~] Replay command/UI: re-run any decision from audit record — replay_audit done; no UI
+- [x] Plain-English explanation generator — AuditEvent::explain
 - [ ] DSL docs + examples
 - [ ] Fuzz DSL parser/evaluator
 
 ## Phase 9 — Packaging & Self-Hosting (Weeks 10–12)
-- [ ] Single-binary build + embedded UI
+- [~] Single-binary build + embedded UI — tpt-vpp binary builds; embedded UI waits for Phase 7
 - [ ] Docker image + compose example
 - [ ] Windows, Linux (x86_64/arm64), Raspberry Pi builds
 - [ ] Installer / service setup (systemd, Windows service)
 - [ ] Config & first-run wizard
-- [ ] Backup/restore of SQLite store + audit log
-- [ ] DB migrations/upgrade path
+- [x] Backup/restore of SQLite store + audit log — VACUUM INTO backup, verified by restoring it in a test
+- [x] DB migrations/upgrade path — ordered migrations 1-3 tracked in schema_migrations
 - [ ] Optional PostgreSQL backend (hosted multi-tenant readiness)
 - [ ] Optional Supabase adapter (stretch)
 - [ ] Self-hosting + adapter-development documentation

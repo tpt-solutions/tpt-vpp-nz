@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tpt-vpp.invalid/schemas/command/1.0.0",
+  "title": "Command",
+  "description": "A command from the orchestrator to an adapter.",
+  "type": "object",
+  "required": ["schema_version", "command_id", "device_id", "issued_at", "action"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/schema_version" },
+    "command_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "device_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "issued_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "action": { "$ref": "common.schema.json#/$defs/action" }
+  },
+  "additionalProperties": true
+}

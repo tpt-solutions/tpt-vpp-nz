@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tpt-vpp.invalid/schemas/audit_event/1.0.0",
+  "title": "AuditEvent",
+  "description": "One recorded decision. Hash-chain fields arrive in 1.1.0 (Phase 8).",
+  "type": "object",
+  "required": ["schema_version", "event_id", "ts", "device_id", "rate_snapshot", "policy_id", "preconditions_proven", "action_taken", "reasons"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/schema_version" },
+    "event_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "ts": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "device_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "rate_snapshot": { "anyOf": [{ "$ref": "fully_loaded_rate.schema.json" }, { "type": "null" }] },
+    "policy_id": { "type": "string", "minLength": 1 },
+    "preconditions_proven": { "type": "array", "items": { "type": "string" } },
+    "action_taken": { "$ref": "common.schema.json#/$defs/action" },
+    "reasons": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": true
+}

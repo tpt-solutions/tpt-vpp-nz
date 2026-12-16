@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tpt-vpp.invalid/schemas/device_state/1.0.0",
+  "title": "DeviceState",
+  "description": "Canonical device state normalised by every adapter. Negative current_charge_kw means discharging.",
+  "type": "object",
+  "required": ["schema_version", "device_id", "vendor", "soc_percent", "max_capacity_kwh", "current_charge_kw", "max_charge_kw", "max_discharge_kw", "is_plugged_in", "grid_connected", "controllable", "observed_at"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/schema_version" },
+    "device_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "vendor": { "$ref": "common.schema.json#/$defs/vendor" },
+    "soc_percent": { "$ref": "common.schema.json#/$defs/soc_percent" },
+    "max_capacity_kwh": { "$ref": "common.schema.json#/$defs/kwh" },
+    "current_charge_kw": { "$ref": "common.schema.json#/$defs/kw" },
+    "max_charge_kw": { "$ref": "common.schema.json#/$defs/kw_limit" },
+    "max_discharge_kw": { "$ref": "common.schema.json#/$defs/kw_limit" },
+    "is_plugged_in": { "type": "boolean" },
+    "grid_connected": { "type": "boolean" },
+    "controllable": { "type": "boolean" },
+    "observed_at": { "$ref": "common.schema.json#/$defs/timestamp" }
+  },
+  "additionalProperties": true
+}

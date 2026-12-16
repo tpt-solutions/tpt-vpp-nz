@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tpt-vpp.invalid/schemas/common/1.0.0",
+  "title": "tpt-vpp shared definitions",
+  "description": "Shared type definitions referenced by the other schemas. Schema version 1.0.0.",
+  "$defs": {
+    "schema_version": { "type": "string", "pattern": "^1\\.[0-9]+\\.[0-9]+$" },
+    "uuid": { "type": "string", "format": "uuid" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "soc_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+    "kwh": { "type": "number", "minimum": 0 },
+    "kw": { "type": "number" },
+    "kw_limit": { "type": "number", "minimum": 0 },
+    "cents_per_kwh": { "type": "number" },
+    "icp": { "type": "string", "pattern": "^[A-Za-z0-9]{15}$" },
+    "vendor": {
+      "type": "string",
+      "enum": ["tesla_powerwall", "aotea_ae1", "byd_atto", "anker_solix", "home_battery", "ev_charger", "other"]
+    },
+    "action": {
+      "oneOf": [
+        { "type": "object", "required": ["type"], "properties": { "type": { "const": "no_action" } }, "additionalProperties": false },
+        {
+          "type": "object",
+          "required": ["type", "kw"],
+          "properties": { "type": { "const": "set_charge_rate" }, "kw": { "$ref": "#/$defs/kw" } },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

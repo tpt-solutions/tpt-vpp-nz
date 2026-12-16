@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tpt-vpp.invalid/schemas/command_result/1.0.0",
+  "title": "CommandResult",
+  "description": "An adapter's report on a command.",
+  "type": "object",
+  "required": ["schema_version", "command_id", "status", "message", "completed_at"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/schema_version" },
+    "command_id": { "$ref": "common.schema.json#/$defs/uuid" },
+    "status": { "type": "string", "enum": ["accepted", "executed", "failed", "timed_out"] },
+    "message": { "type": ["string", "null"] },
+    "completed_at": { "anyOf": [{ "$ref": "common.schema.json#/$defs/timestamp" }, { "type": "null" }] }
+  },
+  "additionalProperties": true
+}

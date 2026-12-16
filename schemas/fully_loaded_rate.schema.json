@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tpt-vpp.invalid/schemas/fully_loaded_rate/1.0.0",
+  "title": "FullyLoadedRate",
+  "description": "All-in price for one ICP. total_cents equals the sum of the four components.",
+  "type": "object",
+  "required": ["schema_version", "icp", "timestamp", "wholesale_cents", "lines_variable", "lines_fixed", "retailer_margin", "total_cents", "is_forecast"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/schema_version" },
+    "icp": { "$ref": "common.schema.json#/$defs/icp" },
+    "timestamp": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "wholesale_cents": { "$ref": "common.schema.json#/$defs/cents_per_kwh" },
+    "lines_variable": { "$ref": "common.schema.json#/$defs/cents_per_kwh" },
+    "lines_fixed": { "$ref": "common.schema.json#/$defs/cents_per_kwh" },
+    "retailer_margin": { "$ref": "common.schema.json#/$defs/cents_per_kwh" },
+    "total_cents": { "$ref": "common.schema.json#/$defs/cents_per_kwh" },
+    "is_forecast": { "type": "boolean" }
+  },
+  "additionalProperties": true
+}

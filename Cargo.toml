@@ -1,0 +1,41 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/vpp-core",
+    "crates/vpp-store",
+    "crates/vpp-engine",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/TPT-Solutions/tpt-vpp"
+authors = ["TPT Solutions"]
+
+[workspace.dependencies]
+# Internal crate. The version satisfies the wildcard-dependency ban in deny.toml.
+vpp-core = { path = "crates/vpp-core", version = "0.1.0" }
+# All dependencies must be permissive (MIT, BSD, ISC, Unlicense, CC0, or
+# dual MIT OR Apache-2.0). Enforced by `cargo deny check` (see deny.toml).
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+chrono-tz = "0.10"
+rusqlite = { version = "0.41", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+# float_roundtrip: decisions must replay bit-exactly from stored JSON inputs.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+proptest = "1"
+thiserror = "2"
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter", "json"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"

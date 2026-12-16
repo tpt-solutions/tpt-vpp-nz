@@ -40,7 +40,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` partial (part built, remainder listed 
 - [x] Storage trait (`vpp-store`): telemetry, devices, users, policies, audit
 - [x] SQLite backend + migrations (permissive driver only)
 - [~] Config system (file + env), secrets handling for device credentials — config and redacting Secret type done; credential at-rest storage pending Phase 5
-- [~] Structured logging + metrics using permissive-licensed crates (verify no Apache-only) — tracing logging done; metrics not started
+- [x] Structured logging + metrics using permissive-licensed crates (verify no Apache-only) — tracing logs; counters at /v1/metrics; no Prometheus export
 - [x] Shared test fixtures + deterministic clock abstraction
 - [x] Time handling: NZ timezone, trading periods (half-hour + 5-min), DST edge cases
 
@@ -145,16 +145,16 @@ Legend: `[ ]` todo · `[x]` done · `[~]` partial (part built, remainder listed 
 
 ## Phase 9 — Packaging & Self-Hosting (Weeks 10–12)
 - [~] Single-binary build + embedded UI — tpt-vpp binary builds; embedded UI waits for Phase 7
-- [ ] Docker image + compose example
-- [ ] Windows, Linux (x86_64/arm64), Raspberry Pi builds
-- [ ] Installer / service setup (systemd, Windows service)
-- [ ] Config & first-run wizard
+- [x] Docker image + compose example — built and smoke-tested locally as uid 10001; compose example in deploy/
+- [~] Windows, Linux (x86_64/arm64), Raspberry Pi builds — release workflow builds x86_64 Linux, arm64 Linux and Windows; only x86_64 built locally; no Raspberry Pi test
+- [~] Installer / service setup (systemd, Windows service) — systemd unit written, not run on a host; Windows service not started
+- [~] Config & first-run wizard — `tpt-vpp init` writes config with a new token; no interactive wizard
 - [x] Backup/restore of SQLite store + audit log — VACUUM INTO backup, verified by restoring it in a test
 - [x] DB migrations/upgrade path — ordered migrations 1-3 tracked in schema_migrations
 - [ ] Optional PostgreSQL backend (hosted multi-tenant readiness)
 - [ ] Optional Supabase adapter (stretch)
-- [ ] Self-hosting + adapter-development documentation
-- [ ] Release automation (tagged builds, checksums, SBOM)
+- [~] Self-hosting + adapter-development documentation — self-hosting guide done; adapter guide waits for a real adapter
+- [~] Release automation (tagged builds, checksums, SBOM) — tag-triggered workflow with checksums and SBOM; not run, no tag pushed
 
 ## Phase 10 — Closed Beta, 10 Users (Weeks 9–12+)
 - [ ] Beta recruitment (10 users with supported hardware + NZ ICPs)
@@ -185,9 +185,9 @@ Legend: `[ ]` todo · `[x]` done · `[~]` partial (part built, remainder listed 
 ## Cross-Cutting (ongoing)
 
 - [ ] Replace unmaintained `chrono`/`chrono-tz` (RUSTSEC-2026-0543, -0555; evaluate `jiff`); then remove the ignores in `deny.toml`
-- [ ] Test coverage targets + CI gating
+- [~] Test coverage targets + CI gating — CI gates fmt, clippy, tests and licences; no coverage threshold yet
 - [ ] Security: secrets at rest, least-privilege device creds, rate-limited commands
-- [ ] Observability: logs, metrics, health endpoints
+- [x] Observability: logs, metrics, health endpoints — logs, /v1/metrics and /v1/health
 - [ ] Documentation kept current with ADRs
 - [ ] Dependency updates + monthly license re-audit
 

@@ -1,0 +1,73 @@
+name: Release
+
+# Runs only when a version tag is pushed (v*). Pushing a tag publishes a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (${{ matrix.target }})
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.89
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - run: cargo build --release --locked -p vpp-api --bin tpt-vpp
+        shell: bash
+      - name: Package
+        shell: bash
+        run: |
+          set -euo pipefail
+          name="tpt-vpp-${GITHUB_REF_NAME}-${{ matrix.target }}"
+          mkdir -p dist/$name
+          bin=target/release/tpt-vpp
+          [[ "${{ matrix.os }}" == windows-* ]] && bin=target/release/tpt-vpp.exe
+          cp "$bin" dist/$name/
+          cp LICENSE-MIT LICENSE-APACHE README.md THIRD_PARTY_LICENSES.html dist/$name/
+          cp deploy/tpt-vpp.service dist/$name/ || true
+          (cd dist && tar -czf "$name.tar.gz" "$name" 2>/dev/null || zip -qr "$name.zip" "$name")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tpt-vpp-${{ matrix.target }}
+          path: dist/*
+
+  publish:
+    name: checksums, SBOM and GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum tpt-vpp-* > SHA256SUMS
+      - uses: dtolnay/rust-toolchain@stable
+      - name: SBOM (CycloneDX)
+        run: |
+          cargo install cargo-cyclonedx --locked
+          cargo cyclonedx --format json --all
+          find . -name '*.cdx.json' -exec cp {} dist/ \;
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*

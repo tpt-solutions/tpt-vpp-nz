@@ -1,0 +1,6 @@
+target/
+.git/
+**/*.sqlite3*
+**/*.toml.local
+deploy/*.env
+.env

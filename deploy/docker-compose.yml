@@ -1,0 +1,22 @@
+# Example: one tpt-vpp instance, reachable only from this machine.
+#   1. Create deploy/.env with:  TPT_VPP_API_TOKEN=<a long random string>
+#   2. docker compose -f deploy/docker-compose.yml up -d
+services:
+  tpt-vpp:
+    build:
+      context: ..
+    image: tpt-vpp:local
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8740:8740"
+    volumes:
+      - tpt-vpp-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  tpt-vpp-data:

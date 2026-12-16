@@ -65,6 +65,9 @@ pub struct ApiConfig {
     /// Loopback by default. Binding beyond loopback is an explicit choice.
     pub listen: String,
     pub unix_socket: Option<PathBuf>,
+    /// Bearer token required on every API call except `/v1/health`.
+    /// The server refuses to start without one (ADR-006).
+    pub token: Option<Secret<String>>,
 }
 
 impl Default for ApiConfig {
@@ -72,6 +75,7 @@ impl Default for ApiConfig {
         Self {
             listen: "127.0.0.1:8740".to_owned(),
             unix_socket: None,
+            token: None,
         }
     }
 }
@@ -110,7 +114,7 @@ impl Config {
     /// Applies overrides from `get`, a lookup such as `std::env::var(name).ok()`.
     ///
     /// Recognised variables: `TPT_VPP_BACKEND`, `TPT_VPP_SQLITE_PATH`,
-    /// `TPT_VPP_POSTGRES_URL`, `TPT_VPP_LISTEN`, `TPT_VPP_MAX_RATE_AGE_SECS`,
+    /// `TPT_VPP_POSTGRES_URL`, `TPT_VPP_LISTEN`, `TPT_VPP_API_TOKEN`, `TPT_VPP_MAX_RATE_AGE_SECS`,
     /// `TPT_VPP_POLL_INTERVAL_SECS`.
     pub fn apply_overrides(
         &mut self,
@@ -131,6 +135,9 @@ impl Config {
         }
         if let Some(v) = get("TPT_VPP_LISTEN") {
             self.api.listen = v;
+        }
+        if let Some(v) = get("TPT_VPP_API_TOKEN") {
+            self.api.token = Some(Secret::new(v));
         }
         if let Some(v) = get("TPT_VPP_MAX_RATE_AGE_SECS") {
             self.prices.max_rate_age_secs = parse_u64("TPT_VPP_MAX_RATE_AGE_SECS", &v)?;
@@ -221,6 +228,16 @@ mod tests {
         c.apply_overrides(|k| (k == "TPT_VPP_POSTGRES_URL").then(|| "postgres://x".to_owned()))
             .expect("override");
         assert!(c.validate().is_ok());
+    }
+
+    #[test]
+    fn api_token_comes_from_env_and_is_redacted() {
+        let mut c = Config::default();
+        c.apply_overrides(|k| (k == "TPT_VPP_API_TOKEN").then(|| "s3cret".to_owned()))
+            .expect("override");
+        let token = c.api.token.clone().expect("token set");
+        assert_eq!(token.expose(), "s3cret");
+        assert!(!format!("{c:?}").contains("s3cret"));
     }
 
     #[test]

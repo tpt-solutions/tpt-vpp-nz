@@ -1,0 +1,15 @@
+# cargo-about: licences accepted in the generated third-party report.
+# Mirrors the allow-list in deny.toml (ADR-004). Apache-2.0 alone is deliberately
+# absent: a dual "MIT OR Apache-2.0" crate still passes through its MIT option.
+accepted = [
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unlicense",
+    "CC0-1.0",
+    "Unicode-3.0",
+    "Zlib",
+]
+ignore-build-dependencies = false
+ignore-dev-dependencies = true

@@ -1,0 +1,22 @@
+name: Third-party licence report
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ["Cargo.lock", "about.toml", "about.hbs"]
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo install cargo-about --locked
+      - name: Generate report (fails on any disallowed licence)
+        run: cargo about generate about.hbs > THIRD_PARTY_LICENSES.html
+      - name: Report is up to date
+        run: git diff --exit-code -- THIRD_PARTY_LICENSES.html

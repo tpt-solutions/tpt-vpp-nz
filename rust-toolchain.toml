@@ -1,0 +1,6 @@
+[toolchain]
+# MSRV is pinned in Cargo.toml (`workspace.package.rust-version`) and checked in CI.
+# Floating on stable for development; the MSRV job guards the lower bound.
+channel = "stable"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

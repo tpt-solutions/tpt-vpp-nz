@@ -1,0 +1,50 @@
+# cargo-deny configuration. Policy: permissive licences only (see docs/adr/ADR-004).
+# Run: cargo deny check
+
+[graph]
+all-features = true
+
+[licenses]
+version = 2
+confidence-threshold = 0.93
+# Only these licences may appear. A dual licence such as "MIT OR Apache-2.0"
+# passes if at least one of its options is allowed. Apache-2.0 on its own is
+# NOT allowed, and neither is any copyleft licence.
+allow = [
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unlicense",
+    "CC0-1.0",
+    "Unicode-3.0",
+    "Zlib",
+]
+# Crates whose licence file is not detected automatically, after manual review.
+exceptions = []
+
+[advisories]
+version = 2
+yanked = "deny"
+ignore = [
+    # chrono and chrono-tz are flagged unmaintained with no safe upgrade. Accepted
+    # for now: they are the only time/timezone crates in use. Migration to a
+    # maintained crate (jiff is the candidate) is tracked in todo.md under
+    # Cross-Cutting. Remove these entries when that lands.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained; migration tracked in todo.md" },
+    { id = "RUSTSEC-2026-0555", reason = "chrono-tz unmaintained; migration tracked in todo.md" },
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+deny = [
+    # Copyleft / weak-copyleft crates that must never enter the graph.
+    { name = "openssl", reason = "Use rustls only if TLS is added; keeps the licence and build surface simple" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

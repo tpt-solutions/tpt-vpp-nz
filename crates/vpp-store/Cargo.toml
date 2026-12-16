@@ -1,0 +1,24 @@
+[package]
+name = "vpp-store"
+description = "Storage trait and SQLite backend for tpt-vpp (Postgres arrives in Phase 9)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+vpp-core.workspace = true
+chrono.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+vpp-core = { workspace = true, features = ["test-fixtures"] }
+
+[lints]
+workspace = true

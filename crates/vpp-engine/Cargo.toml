@@ -1,0 +1,22 @@
+[package]
+name = "vpp-engine"
+description = "Pure, deterministic decision engine for tpt-vpp: fail-safe charge policies with checked pre/postconditions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+vpp-core.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+vpp-core = { workspace = true, features = ["test-fixtures"] }
+proptest.workspace = true
+
+[lints]
+workspace = true

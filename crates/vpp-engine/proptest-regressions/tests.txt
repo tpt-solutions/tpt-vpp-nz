@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc fe6efc1dc30c95bbd49b773db926683a060f4494418133e8e43d84c975cc7447 # shrinks to device = DeviceState { schema_version: "1.0.0", device_id: 00000000-0000-0000-0000-000000000001, vendor: TeslaPowerwall, soc_percent: SocPercent(0.0), max_capacity_kwh: Kwh(35.609189530089), current_charge_kw: Kw(0.0), max_charge_kw: Kw(9.087311045343519), max_discharge_kw: Kw(0.0), is_plugged_in: true, grid_connected: true, controllable: true, observed_at: 2026-12-17T03:00:00Z }, rate = Some(FullyLoadedRate { schema_version: "1.0.0", icp: Icp("0000123456NNPA1"), timestamp: 2026-12-17T03:00:00Z, wholesale_cents: CentsPerKwh(-3.0), lines_variable: CentsPerKwh(1.5), lines_fixed: CentsPerKwh(0.5), retailer_margin: CentsPerKwh(1.0), total_cents: CentsPerKwh(0.0), is_forecast: false })

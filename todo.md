@@ -116,18 +116,18 @@ Legend: `[ ]` todo · `[x]` done · `[~]` partial (part built, remainder listed 
 - [ ] Contract tests for every adapter
 
 ## Phase 7 — Web UI, Rust (Weeks 5–9)
-- [~] Spike: Leptos vs Dioxus (license audit, bundle size, WASM build, ecosystem) → ADR-005 — decided in ADR-005 by desk review; bundle-size measurement still to do
-- [ ] UI crate scaffold + build pipeline (permissive tooling only)
+- [x] Spike: Leptos vs Dioxus (license audit, bundle size, WASM build, ecosystem) → ADR-005 — decided by recommendation; bundle probe measured at 30.7 KB gzip WASM (threshold 1 MB gzip). Probe used data-wasm-opt="0" because trunk's bundled wasm-opt failed locally
+- [~] UI crate scaffold + build pipeline (permissive tooling only) — not started: no ui crate yet; ui/README.md is a placeholder
 - [ ] Onboarding flow: add device (credentials/OAuth where applicable) → ICP lookup → tariff selection → policy config
 - [ ] Dashboard: real-time device state
-- [ ] Dashboard: spot-price graph (current + history)
+- [~] Dashboard: spot-price graph (current + history) — server side done: `GET /v1/prices/{icp}?since=` returns stored rates; no page yet
 - [ ] Dashboard: savings vs "dumb charging"/time-of-use baseline
 - [ ] Policy editor: sliders for `max_price_cents`, `target_soc_percent`, `reserve_floor_percent`
 - [ ] Alerts UI ("Price spike — devices paused", "Car charged at 6¢/kWh, saved $4.20")
 - [ ] Decision history view with plain-English explanations ("Why did it charge at 3:14 AM?")
 - [ ] Manual CSV tariff upload UI
 - [ ] Responsive/mobile layout, accessibility pass
-- [ ] Embedded static serving from orchestrator binary
+- [~] Embedded static serving from orchestrator binary — serving from a directory is done (`api.ui_dir` / `TPT_VPP_UI_DIR`, GET outside /v1/ only, path traversal refused and tested); embedding into the binary is not done
 
 ## Phase 8 — Policy DSL v1 & Audit Log (Weeks 9–12)
 - [ ] DSL grammar spec (`policy { requires / ensures / action }`) — deferred until after the beta (ADR-007)
@@ -144,16 +144,16 @@ Legend: `[ ]` todo · `[x]` done · `[~]` partial (part built, remainder listed 
 - [ ] Fuzz DSL parser/evaluator
 
 ## Phase 9 — Packaging & Self-Hosting (Weeks 10–12)
-- [~] Single-binary build + embedded UI — tpt-vpp binary builds; embedded UI waits for Phase 7
+- [~] Single-binary build + embedded UI — tpt-vpp binary builds and can serve a UI directory; embedding the UI in the binary waits for Phase 7 pages
 - [x] Docker image + compose example — built and smoke-tested locally as uid 10001; compose example in deploy/
 - [~] Windows, Linux (x86_64/arm64), Raspberry Pi builds — release workflow builds x86_64 Linux, arm64 Linux and Windows; only x86_64 built locally; no Raspberry Pi test
 - [~] Installer / service setup (systemd, Windows service) — systemd unit written, not run on a host; Windows service not started
 - [~] Config & first-run wizard — `tpt-vpp init` writes config with a new token; no interactive wizard
 - [x] Backup/restore of SQLite store + audit log — VACUUM INTO backup, verified by restoring it in a test
 - [x] DB migrations/upgrade path — ordered migrations 1-3 tracked in schema_migrations
-- [ ] Optional PostgreSQL backend (hosted multi-tenant readiness)
-- [ ] Optional Supabase adapter (stretch)
-- [~] Self-hosting + adapter-development documentation — self-hosting guide done; adapter guide waits for a real adapter
+- [~] Optional PostgreSQL backend (hosted multi-tenant readiness) — backend built and tested (6 tests against Postgres 16, binary smoke-tested). Plaintext only: a URL without `sslmode=disable` is refused, because TLS needs a licence decision (see docs/security-review.md, finding 8). Multi-tenancy not started
+- [~] Optional Supabase adapter (stretch) — decided by recommendation: no separate adapter; Supabase is a Postgres connection string. Blocked until TLS is decided, because Supabase needs TLS. Not tested against a real Supabase project
+- [x] Self-hosting + adapter-development documentation — self-hosting guide and docs/adapter-development.md (written from the trait and contract suite; no real adapter yet)
 - [~] Release automation (tagged builds, checksums, SBOM) — tag-triggered workflow with checksums and SBOM; not run, no tag pushed
 
 ## Phase 10 — Closed Beta, 10 Users (Weeks 9–12+)
@@ -170,11 +170,11 @@ Legend: `[ ]` todo · `[x]` done · `[~]` partial (part built, remainder listed 
 - [ ] Beta retrospective + go/no-go for public release
 
 ## Phase 11 — Open-Source Release & Post-Beta
-- [ ] Pre-release security review (command safety, credentials, API auth, supply chain)
-- [ ] Final dependency/license audit; confirm no Apache-only deps
+- [~] Pre-release security review (command safety, credentials, API auth, supply chain) — self-review written in docs/security-review.md with 9 open findings; external review not done
+- [~] Final dependency/license audit; confirm no Apache-only deps — cargo deny passes (advisories, bans, licences, sources) with the current Postgres backend; re-run before release
 - [ ] Legal sign-off on regulatory position
-- [ ] Public repo launch, docs site, issue/PR templates
-- [ ] Community guide: writing adapters & device profiles
+- [~] Public repo launch, docs site, issue/PR templates — issue templates done (issues only, blank issues off); public launch, docs site not started
+- [~] Community guide: writing adapters & device profiles — adapter guide written; device profiles not started
 - [ ] Price forecasting (v2)
 - [ ] AU/NEM `PriceSource` implementation (AEMO)
 - [ ] Hosted multi-tenant option (auth, tenancy, ops)

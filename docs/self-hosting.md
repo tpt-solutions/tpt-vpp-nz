@@ -54,6 +54,23 @@ curl -X POST -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8740/v1/emergenc
 Stop all devices at once with `POST /v1/emergency-stop`. Release with
 `DELETE /v1/emergency-stop`.
 
+## Using PostgreSQL instead of SQLite
+
+SQLite is the default and needs no setup. To use PostgreSQL, set:
+
+```
+TPT_VPP_BACKEND=postgres
+TPT_VPP_POSTGRES_URL=postgres://user:password@127.0.0.1:5432/tptvpp?sslmode=disable
+```
+
+Limits in this build:
+
+- **No TLS.** The URL must contain `sslmode=disable`, or tpt-vpp refuses to connect. Only use
+  this on a trusted network or on the same host. Remote servers that require TLS (including
+  Supabase) are not supported yet.
+- Backups use `pg_dump` or your provider's tools. `tpt-vpp` does not back up a Postgres database.
+- The audit log trigger and advisory lock work the same as with SQLite.
+
 ## Backup and restore
 
 Back up the database while the service runs. The backup is consistent:

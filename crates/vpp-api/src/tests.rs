@@ -313,3 +313,26 @@ fn metrics_are_served_behind_the_token() {
     assert_eq!(m.body["cycles"], 1);
     assert_eq!(m.body["dispatched"], 1);
 }
+
+#[test]
+fn static_files_stay_inside_the_ui_directory() {
+    let dir = std::env::temp_dir().join(format!("tpt-vpp-ui-test-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("assets")).unwrap();
+    std::fs::write(dir.join("index.html"), "<html></html>").unwrap();
+    std::fs::write(dir.join("assets/app.js"), "1").unwrap();
+    let outside = dir.with_extension("secret");
+    std::fs::write(&outside, "secret").unwrap();
+
+    let (body, kind) = crate::static_file(&dir, "/").expect("index served");
+    assert_eq!(body, b"<html></html>");
+    assert!(kind.starts_with("text/html"));
+    assert!(crate::static_file(&dir, "/assets/app.js").is_some());
+    assert!(crate::static_file(&dir, "/../tpt-vpp-ui-test.secret").is_none());
+    assert!(crate::static_file(&dir, "/assets/../../secret").is_none());
+    assert!(crate::static_file(&dir, "/%2e%2e/secret").is_none());
+    assert!(crate::static_file(&dir, "/missing.js").is_none());
+    assert!(crate::static_file(&dir, "//etc").is_none());
+
+    let _ = std::fs::remove_file(&outside);
+    let _ = std::fs::remove_dir_all(&dir);
+}

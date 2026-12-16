@@ -6,6 +6,7 @@
 //! Every route except `GET /v1/health` requires `Authorization: Bearer <token>`.
 
 use std::io::Read;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use serde::Serialize;
@@ -35,6 +36,7 @@ impl<S: Store> std::fmt::Debug for ApiState<S> {
 pub struct ApiState<S: Store> {
     orchestrator: Arc<Mutex<Orchestrator<S>>>,
     token: String,
+    ui_dir: Option<PathBuf>,
 }
 
 impl<S: Store> ApiState<S> {
@@ -50,7 +52,14 @@ impl<S: Store> ApiState<S> {
         Ok(Self {
             orchestrator,
             token,
+            ui_dir: None,
         })
+    }
+
+    /// Serves the static UI from `dir` at paths outside `/v1/`.
+    pub fn with_ui_dir(mut self, dir: PathBuf) -> Self {
+        self.ui_dir = Some(dir);
+        self
     }
 }
 
@@ -241,6 +250,13 @@ fn route<S: Store>(
                 with_orchestrator(state, |o| Ok(o.store().rollback_policy(id, version)?))?;
             ok(201, to_value(&restored)?)
         }
+        ("GET", ["v1", "prices", icp]) => {
+            let icp =
+                vpp_core::units::Icp::new(*icp).map_err(|e| ApiError::BadRequest(e.to_string()))?;
+            let since = query_since(query)?;
+            let rates = with_orchestrator(state, |o| Ok(o.store().rate_history(&icp, since)?))?;
+            ok(200, to_value(&rates)?)
+        }
         ("GET", ["v1", "metrics"]) => {
             let m = with_orchestrator(state, |o| Ok(o.metrics()))?;
             ok(
@@ -278,6 +294,53 @@ fn route<S: Store>(
             req.method, req.path
         ))),
     }
+}
+
+/// Reads `since=RFC 3339 timestamp` from the query. Defaults to 24 hours ago.
+fn query_since(query: &str) -> Result<chrono::DateTime<chrono::Utc>, ApiError> {
+    for pair in query.split('&') {
+        if let Some(value) = pair.strip_prefix("since=") {
+            return chrono::DateTime::parse_from_rfc3339(value)
+                .map(|t| t.with_timezone(&chrono::Utc))
+                .map_err(|_| {
+                    ApiError::BadRequest(format!("since '{value}' is not an RFC 3339 time"))
+                });
+        }
+    }
+    Ok(chrono::Utc::now() - chrono::Duration::hours(24))
+}
+
+/// Serves a file from `dir`. Refuses any path that leaves `dir`.
+pub fn static_file(dir: &Path, url_path: &str) -> Option<(Vec<u8>, &'static str)> {
+    let relative = match url_path.trim_start_matches('/') {
+        "" => "index.html",
+        other => other,
+    };
+    if relative
+        .split('/')
+        .any(|seg| seg.is_empty() || seg == "." || seg == "..")
+        || relative.contains('\\')
+    {
+        return None;
+    }
+    let root = dir.canonicalize().ok()?;
+    let candidate = root.join(relative).canonicalize().ok()?;
+    if !candidate.starts_with(&root) || !candidate.is_file() {
+        return None;
+    }
+    let content_type = match candidate.extension().and_then(|e| e.to_str()) {
+        Some("html") => "text/html; charset=utf-8",
+        Some("js") => "text/javascript; charset=utf-8",
+        Some("css") => "text/css; charset=utf-8",
+        Some("wasm") => "application/wasm",
+        Some("json") | Some("webmanifest") => "application/json",
+        Some("svg") => "image/svg+xml",
+        Some("png") => "image/png",
+        _ => "application/octet-stream",
+    };
+    std::fs::read(&candidate)
+        .ok()
+        .map(|bytes| (bytes, content_type))
 }
 
 fn entry_json(entry: &ChainedEntry) -> Value {
@@ -341,6 +404,23 @@ fn answer<S: Store>(
     state: &ApiState<S>,
     request: &mut tiny_http::Request,
 ) -> tiny_http::Response<std::io::Cursor<Vec<u8>>> {
+    if request.method() == &tiny_http::Method::Get && !request.url().starts_with("/v1/") {
+        if let Some(dir) = &state.ui_dir {
+            let path = request.url().split('?').next().unwrap_or("/").to_owned();
+            return match static_file(dir, &path) {
+                Some((bytes, content_type)) => {
+                    let mut out = tiny_http::Response::from_data(bytes);
+                    if let Ok(header) =
+                        tiny_http::Header::from_bytes(&b"Content-Type"[..], content_type.as_bytes())
+                    {
+                        out = out.with_header(header);
+                    }
+                    out
+                }
+                None => plain(404, "not found"),
+            };
+        }
+    }
     let mut body = Vec::new();
     let read = request
         .as_reader()

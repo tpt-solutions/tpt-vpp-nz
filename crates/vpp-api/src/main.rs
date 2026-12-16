@@ -23,10 +23,12 @@ use vpp_core::device::{DeviceState, Vendor};
 use vpp_core::policy::{Policy, PolicyKind};
 use vpp_core::units::{CentsPerKwh, Icp, Kw, Kwh, SocPercent};
 use vpp_orchestrator::{cycle_start, CycleConfig, Orchestrator};
+use vpp_store::postgres::PostgresStore;
 use vpp_store::sqlite::SqliteStore;
 use vpp_store::{Store, StoreError};
 
-type Shared = Arc<Mutex<Orchestrator<SqliteStore>>>;
+type DynStore = Box<dyn Store>;
+type Shared = Arc<Mutex<Orchestrator<DynStore>>>;
 
 fn main() {
     if let Err(e) = run() {
@@ -57,9 +59,6 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         .map(|w| PathBuf::from(&w[1]));
 
     let config = Config::load(config_path.as_deref(), |k| std::env::var(k).ok())?;
-    if config.database.backend == Backend::Postgres {
-        return Err("the postgres backend arrives in Phase 9".into());
-    }
     let token = config
         .api
         .token
@@ -67,17 +66,21 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         .map(|t| t.expose().clone())
         .ok_or("api.token or TPT_VPP_API_TOKEN must be set; the API has no anonymous mode")?;
 
-    let store = SqliteStore::open(&config.database.sqlite_path)?;
+    let store = open_store(&config)?;
     let cycle = CycleConfig {
         max_rate_age_secs: config.prices.max_rate_age_secs,
         ..CycleConfig::default()
     };
-    let mut orchestrator = Orchestrator::new(store, cycle);
+    let mut orchestrator: Orchestrator<DynStore> = Orchestrator::new(store, cycle);
     if simulate {
         register_simulated_battery(&mut orchestrator)?;
     }
     let shared: Shared = Arc::new(Mutex::new(orchestrator));
-    let state = ApiState::new(Arc::clone(&shared), token)?;
+    let mut state = ApiState::new(Arc::clone(&shared), token)?;
+    if let Some(dir) = config.api.ui_dir.clone() {
+        tracing::info!(dir = %dir.display(), "serving UI");
+        state = state.with_ui_dir(dir);
+    }
 
     let cycles = Arc::clone(&shared);
     thread::spawn(move || cycle_loop(cycles));
@@ -87,6 +90,21 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     tracing::info!(listen = %config.api.listen, "API listening");
     vpp_api::run_server(&state, server);
     Ok(())
+}
+
+/// Opens the configured backend. The choice is made at run time and used through `Box<dyn Store>`.
+fn open_store(config: &Config) -> Result<DynStore, Box<dyn std::error::Error>> {
+    Ok(match config.database.backend {
+        Backend::Sqlite => Box::new(SqliteStore::open(&config.database.sqlite_path)?),
+        Backend::Postgres => {
+            let url = config
+                .database
+                .postgres_url
+                .as_ref()
+                .ok_or("database.postgres_url or TPT_VPP_POSTGRES_URL must be set for the postgres backend")?;
+            Box::new(PostgresStore::connect(url.expose())?)
+        }
+    })
 }
 
 /// Runs a cycle at the start of every five-minute interval, forever.
@@ -113,7 +131,7 @@ fn cycle_loop(shared: Shared) {
 }
 
 fn register_simulated_battery(
-    orchestrator: &mut Orchestrator<SqliteStore>,
+    orchestrator: &mut Orchestrator<DynStore>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let now = Utc::now();
     let policy = Policy {

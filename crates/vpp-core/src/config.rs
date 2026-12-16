@@ -68,6 +68,8 @@ pub struct ApiConfig {
     /// Bearer token required on every API call except `/v1/health`.
     /// The server refuses to start without one (ADR-006).
     pub token: Option<Secret<String>>,
+    /// Directory of static UI files served at `/`. Unset: no UI is served.
+    pub ui_dir: Option<PathBuf>,
 }
 
 impl Default for ApiConfig {
@@ -76,6 +78,7 @@ impl Default for ApiConfig {
             listen: "127.0.0.1:8740".to_owned(),
             unix_socket: None,
             token: None,
+            ui_dir: None,
         }
     }
 }
@@ -135,6 +138,9 @@ impl Config {
         }
         if let Some(v) = get("TPT_VPP_LISTEN") {
             self.api.listen = v;
+        }
+        if let Some(v) = get("TPT_VPP_UI_DIR") {
+            self.api.ui_dir = Some(PathBuf::from(v));
         }
         if let Some(v) = get("TPT_VPP_API_TOKEN") {
             self.api.token = Some(Secret::new(v));

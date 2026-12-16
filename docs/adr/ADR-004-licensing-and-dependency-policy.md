@@ -14,8 +14,8 @@ is dual licensed.
 ## Decision
 
 1. **Project licence:** `MIT OR Apache-2.0`, dual, for all crates, UI and
-   tooling. Copyright TPT Solutions. Contributions are inbound = outbound, with
-   a DCO sign-off (CONTRIBUTING.md).
+   tooling. Copyright TPT Solutions. Contributions are accepted as issues only
+   (CONTRIBUTING.md), so no code is received from outside.
 2. **Dependency allow-list:** MIT, BSD-2/3-Clause, ISC, Unlicense, CC0-1.0,
    Unicode-3.0, Zlib, and dual `MIT OR Apache-2.0`. Apache-2.0 alone is
    rejected. So are GPL, AGPL, LGPL and MPL (`deny.toml`).

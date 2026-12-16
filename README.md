@@ -54,11 +54,8 @@ at your option. Every source file carries the SPDX identifier
 `MIT OR Apache-2.0`. Dependencies must be permissive; see
 [docs/adr/ADR-004-licensing-and-dependency-policy.md](docs/adr/ADR-004-licensing-and-dependency-policy.md).
 
-### Contribution
+### Contributing
 
-Unless you explicitly state otherwise, any contribution intentionally submitted
-for inclusion in this work by you, as defined in the Apache-2.0 licence, shall be
-dual licensed as above, without any additional terms or conditions. See
-[CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome as issues only; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Copyright (c) 2026 TPT Solutions.

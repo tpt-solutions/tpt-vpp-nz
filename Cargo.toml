@@ -28,6 +28,7 @@ vpp-orchestrator = { path = "crates/vpp-orchestrator", version = "0.1.0" }
 # dual MIT OR Apache-2.0). Enforced by `cargo deny check` (see deny.toml).
 chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
 chrono-tz = "0.10"
+postgres = "0.19"
 rusqlite = { version = "0.41", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 # float_roundtrip: decisions must replay bit-exactly from stored JSON inputs.

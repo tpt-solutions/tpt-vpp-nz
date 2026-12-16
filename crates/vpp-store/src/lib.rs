@@ -9,6 +9,7 @@
 //! entry's hash and its own canonical JSON. [`Store::verify_audit_chain`] recomputes
 //! the chain, so edits made outside the normal path are detected.
 
+pub mod postgres;
 pub mod sqlite;
 
 use std::path::Path;
@@ -29,6 +30,15 @@ use vpp_core::VppError;
 pub enum StoreError {
     #[error("database error: {0}")]
     Sqlite(#[from] rusqlite::Error),
+
+    #[error("postgres error: {0}")]
+    Postgres(#[from] ::postgres::Error),
+
+    #[error("could not connect: {0}")]
+    Connection(String),
+
+    #[error("not supported by this backend: {0}")]
+    Unsupported(String),
 
     #[error("record encoding error: {0}")]
     Json(#[from] serde_json::Error),
@@ -169,5 +179,65 @@ pub trait Store: Send + Sync {
         restored.version = latest + 1;
         self.save_policy(&restored)?;
         Ok(restored)
+    }
+}
+
+/// Lets a `Box<dyn Store>` be used wherever a `Store` is expected. The binary
+/// picks its backend at run time and uses it through this impl.
+impl<T: Store + ?Sized> Store for Box<T> {
+    fn upsert_device(&self, device: &Device) -> StoreResult<()> {
+        (**self).upsert_device(device)
+    }
+    fn list_devices(&self) -> StoreResult<Vec<Device>> {
+        (**self).list_devices()
+    }
+    fn record_telemetry(&self, state: &DeviceState) -> StoreResult<()> {
+        (**self).record_telemetry(state)
+    }
+    fn latest_telemetry(&self, device_id: Uuid) -> StoreResult<Option<DeviceState>> {
+        (**self).latest_telemetry(device_id)
+    }
+    fn record_rate(&self, rate: &FullyLoadedRate) -> StoreResult<()> {
+        (**self).record_rate(rate)
+    }
+    fn latest_rate(&self, icp: &Icp) -> StoreResult<Option<FullyLoadedRate>> {
+        (**self).latest_rate(icp)
+    }
+    fn rate_history(&self, icp: &Icp, since: DateTime<Utc>) -> StoreResult<Vec<FullyLoadedRate>> {
+        (**self).rate_history(icp, since)
+    }
+    fn save_policy(&self, policy: &Policy) -> StoreResult<()> {
+        (**self).save_policy(policy)
+    }
+    fn list_policies(&self) -> StoreResult<Vec<Policy>> {
+        (**self).list_policies()
+    }
+    fn policy_history(&self, policy_id: &str) -> StoreResult<Vec<Policy>> {
+        (**self).policy_history(policy_id)
+    }
+    fn upsert_user(&self, user: &User) -> StoreResult<()> {
+        (**self).upsert_user(user)
+    }
+    fn list_users(&self) -> StoreResult<Vec<User>> {
+        (**self).list_users()
+    }
+    fn append_audit(
+        &self,
+        event: &AuditEvent,
+        inputs_json: Option<&str>,
+    ) -> StoreResult<ChainedEntry> {
+        (**self).append_audit(event, inputs_json)
+    }
+    fn audit_for_device(&self, device_id: Uuid, limit: u32) -> StoreResult<Vec<ChainedEntry>> {
+        (**self).audit_for_device(device_id, limit)
+    }
+    fn audit_entry(&self, event_id: Uuid) -> StoreResult<Option<ChainedEntry>> {
+        (**self).audit_entry(event_id)
+    }
+    fn export_audit(&self) -> StoreResult<Vec<ChainedEntry>> {
+        (**self).export_audit()
+    }
+    fn backup_to(&self, path: &Path) -> StoreResult<()> {
+        (**self).backup_to(path)
     }
 }

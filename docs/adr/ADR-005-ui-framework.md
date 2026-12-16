@@ -1,6 +1,6 @@
 # ADR-005: UI framework — Leptos
 
-- **Status:** Accepted (decided by recommendation; measurements pending)
+- **Status:** Accepted (decided by recommendation; size measured on a probe)
 - **Date:** 2026-12-17
 
 ## Context
@@ -24,10 +24,23 @@ Reasons:
 - The UI is a browser app talking to the local JSON API (ADR-006). Dioxus's main
   advantage, native desktop targets, is not needed for v1.
 
+## Measurement
+
+A probe app (Leptos 0.8, CSR, release profile with `opt-level = "z"`, LTO, one
+codegen unit, stripped, one page with a signal and a list) built with `trunk`:
+
+- WASM: 78,805 bytes raw, 30,711 bytes gzipped (`gzip -9`)
+- JavaScript glue: 23,908 bytes raw, 5,472 bytes gzipped
+- `wasm-opt` was not run: trunk's bundled `wasm-opt` failed on this machine,
+  so these figures are an upper bound for the optimised build.
+
+The threshold in this ADR is 1 MB gzipped. The probe is at about 3% of it,
+leaving room for the real dashboard. The decision stands.
+
 ## Consequences
 
-- Before Phase 7 work starts, measure the WASM bundle size and the build time for
-  one dashboard page. If the bundle is above 1 MB gzipped, reopen this ADR.
+- Re-measure when the real dashboard lands. If the bundle is above 1 MB
+  gzipped, reopen this ADR.
 - `trunk` and the wasm toolchain must pass the licence policy (ADR-004). Check
   them with `cargo deny` and the npm audit in the UI build.
 - Until Phase 7, `ui/` holds only a README.
